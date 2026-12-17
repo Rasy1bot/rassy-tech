@@ -5,6 +5,13 @@
 <title>RASSY TECH - Learn. Build. Innovate.</title>
 <meta name="claude:search" content="RASSY TECH is a bilingual English and Kiswahili technology learning website. Visitors take beginner courses in web development, Python, Linux and cybersecurity, with lessons, exercises, quizzes and progress tracking, and can sign up or sign in. Blue and white design. Everything except the sign-in and sign-up pages is visible only after signing in.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1553d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="RASSY TECH">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Source+Sans+3:wght@400;600&display=swap">
 <style>
 :root{--bg:#fff;--panel:#f2f6ff;--line:#d6e0f5;--gold:#1553d6;--gold2:#0b3fb0;--silver:#3a5088;--text:#0b1f44;--mute:#5b6b8f;--gl:linear-gradient(135deg,#0b3fb0,#2b7bff 55%,#1553d6);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -24,6 +31,8 @@ nav a:hover,nav a.on{color:#fff;background:var(--gl)}
 .btn:hover{background:var(--gl);color:#fff;transform:translateY(-2px)}
 .btn.fill{background:var(--gl);color:#fff;border-color:transparent}
 .btn.sm{padding:5px 10px;font-size:.85rem}
+#installApp{white-space:nowrap}
+#installHelp{max-width:680px;margin:14px auto;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font-size:.95rem}
 .btn:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--silver);outline-offset:2px}
 main{max-width:1100px;margin:auto;padding:28px 18px 60px}
 .hero{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center;padding:30px 0}
@@ -59,7 +68,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:24px;color:var
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="logo gold" href="#home">RASSY TECH</a><nav id="nav"></nav><button class="btn sm" id="lang"></button><span id="acct"></span></div></header>
+<header><div class="bar"><a class="logo gold" href="#home">RASSY TECH</a><nav id="nav"></nav><button class="btn sm" id="lang"></button><button class="btn sm fill" id="installApp" type="button" hidden>Install App</button><span id="acct"></span></div></header>
 <main id="app"></main>
 <footer><span class="gold" style="font-family:Sora;font-weight:600">LEARN. BUILD. INNOVATE.</span><br>© 2026 RASSY TECH</footer>
 <script>
@@ -149,5 +158,25 @@ function route(keep){var h=shell(),v;
 window.addEventListener('hashchange',function(){route()});
 route();
 </script>
+
+<script>
+// RASSY TECH PWA: install support and offline app-shell caching.
+(function(){
+  var deferredPrompt=null;
+  var installBtn=document.getElementById('installApp');
+  function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;}
+  function updateInstallButton(){if(installBtn){installBtn.hidden=isStandalone() || !deferredPrompt;}}
+  window.addEventListener('beforeinstallprompt',function(event){event.preventDefault();deferredPrompt=event;updateInstallButton();});
+  window.addEventListener('appinstalled',function(){deferredPrompt=null;updateInstallButton();});
+  if(installBtn){installBtn.addEventListener('click',async function(){
+    if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;updateInstallButton();}
+    else if(/iphone|ipad|ipod/i.test(navigator.userAgent)){alert('To install RASSY TECH: tap the Share button in Safari, then choose “Add to Home Screen”.');}
+    else {alert('If Install App is not available yet, open the site in Chrome and use the browser menu → Install app or Add to Home screen.');}
+  });}
+  if('serviceWorker' in navigator && location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(err){console.log('Service worker registration failed:',err);});});}
+  updateInstallButton();
+})();
+</script>
+
 </body>
 </html>
